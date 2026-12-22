@@ -145,7 +145,7 @@ The application runs at:
 - Implement user registration and login to allow users to manage their personal workout plans.
 - Generate reports showing users' workout history and progress over time.
 
+    
 
-## Author
 
-Jimmy Mumo
+    Naima mohamed

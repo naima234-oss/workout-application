@@ -10,7 +10,10 @@ class Exercise(db.Model):
     category = db.Column(db.String(50), nullable=False)
     equipment_needed = db.Column(db.Boolean, nullable=False)
 
-    workout_exercises = db.relationship('WorkoutExercise', back_populates='exercise')
+    workout_exercises = db.relationship(
+        'WorkoutExercise',
+        back_populates='exercise'
+    )
 
     @validates('name')
     def validate_name(self, key, name):
@@ -26,16 +29,24 @@ class Exercise(db.Model):
             "equipment_needed": self.equipment_needed
         }
 
+
 class Workout(db.Model):
     __table_args__ = (
-        db.CheckConstraint('duration_minutes > 0', name='check_workout_duration'),
+        db.CheckConstraint(
+            'duration_minutes > 0',
+            name='check_workout_duration'
+        ),
     )
+
     id = db.Column(db.Integer, primary_key=True)
     date = db.Column(db.Date, nullable=False)
     duration_minutes = db.Column(db.Integer, nullable=False)
     notes = db.Column(db.Text)
 
-    workout_exercises = db.relationship('WorkoutExercise', back_populates='workout')
+    workout_exercises = db.relationship(
+        'WorkoutExercise',
+        back_populates='workout'
+    )
 
     @validates('duration_minutes')
     def validate_duration(self, key, duration):
@@ -43,7 +54,6 @@ class Workout(db.Model):
             raise ValueError("Duration must be greater than zero")
         return duration
 
-        
     def to_dict(self):
         return {
             "id": self.id,
@@ -52,18 +62,41 @@ class Workout(db.Model):
             "notes": self.notes
         }
 
+
 class WorkoutExercise(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
-    workout_id = db.Column(db.Integer, db.ForeignKey('workout.id'), nullable=False)
-    exercise_id = db.Column(db.Integer, db.ForeignKey('exercise.id'), nullable=False)
+    workout_id = db.Column(
+        db.Integer,
+        db.ForeignKey('workout.id'),
+        nullable=False
+    )
+    exercise_id = db.Column(
+        db.Integer,
+        db.ForeignKey('exercise.id'),
+        nullable=False
+    )
 
     reps = db.Column(db.Integer)
     sets = db.Column(db.Integer)
     duration_seconds = db.Column(db.Integer)
 
-    workout = db.relationship('Workout', back_populates='workout_exercises')
-    exercise = db.relationship('Exercise', back_populates='workout_exercises')
+    workout = db.relationship(
+        'Workout',
+        back_populates='workout_exercises'
+    )
+    exercise = db.relationship(
+        'Exercise',
+        back_populates='workout_exercises'
+    )
+
+    @validates('sets', 'reps', 'duration_seconds')
+    def validate_exercise_details(self, key, value):
+        if value is not None and value <= 0:
+            raise ValueError(
+                f"{key} must be greater than zero"
+            )
+        return value
 
     def to_dict(self):
         return {
